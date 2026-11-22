@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: employee-service
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5433/employee_db
+    username: employee_user
+    password: employee_pass
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.xml
+
+server:
+  port: 8081
