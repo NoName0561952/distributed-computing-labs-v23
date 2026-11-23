@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: report-service
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5433/employee_db
+    username: employee_user
+    password: employee_pass
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+
+server:
+  port: 8082
