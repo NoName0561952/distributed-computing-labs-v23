@@ -1,32 +1,15 @@
 package com.example.reportservice;
 
-import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-@Entity
-@Table(name = "employees")
-public class Employee {
-
-    @Id
+public class EmployeeDto {
     private Long id;
-
-    @Column(name = "full_name")
     private String fullName;
-
-    @Column(name = "position")
     private String position;
-
-    @Column(name = "salary")
     private BigDecimal salary;
-
-    @Column(name = "status")
     private String status;
-
-    @Column(name = "hire_date")
     private LocalDate hireDate;
-
-    @Column(name = "fire_date")
     private LocalDate fireDate;
 
     // Геттеры и сеттеры

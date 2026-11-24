@@ -1,4 +1,4 @@
+com\example\reportservice\EmployeeDto.class
 com\example\reportservice\ReportServiceApplication.class
-com\example\reportservice\Employee.class
 com\example\reportservice\ReportController.class
-com\example\reportservice\EmployeeRepository.class
+com\example\reportservice\RestTemplateConfig.class
