@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: file-storage-service
+
+server:
+  port: 8083
+  address: 127.0.0.1
+
+file:
+  storage:
+    path: C:/Users/User/Desktop/employee-system/storage

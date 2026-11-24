@@ -21,6 +21,7 @@
         <module>employee-service</module>
         <module>report-service</module>
         <module>gateway-service</module>
+        <module>file-storage-service</module>
     </modules>
 
     <properties>
