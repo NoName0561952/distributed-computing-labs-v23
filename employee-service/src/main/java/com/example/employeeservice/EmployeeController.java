@@ -14,19 +14,19 @@ public class EmployeeController {
         this.repository = repository;
     }
 
-    // Получить всех сотрудников
+    
     @GetMapping
     public List<Employee> getAll() {
         return repository.findAll();
     }
 
-    // Принять на работу (создать)
+    
     @PostMapping
     public Employee create(@RequestBody Employee employee) {
         return repository.save(employee);
     }
 
-    // Уволить (изменить статус)
+    
     @PutMapping("/{id}/fire")
     public ResponseEntity<Employee> fire(@PathVariable Long id) {
         return repository.findById(id)

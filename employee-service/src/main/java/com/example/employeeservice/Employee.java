@@ -12,8 +12,11 @@ public class Employee {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "full_name", nullable = false)
-    private String fullName;
+     @Column(name = "first_name", nullable = false)
+    private String firstName;
+
+    @Column(name = "second_name", nullable = false)
+    private String secondName;
 
     @Column(name = "position", nullable = false)
     private String position;
@@ -30,11 +33,13 @@ public class Employee {
     @Column(name = "fire_date")
     private LocalDate fireDate;
 
-    // Геттеры и сеттеры (или используйте Lombok, если он у вас есть)
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
-    public String getFullName() { return fullName; }
-    public void setFullName(String fullName) { this.fullName = fullName; }
+    public String getfirstName() { return firstName; }
+    public void setfirstName(String fullName) { this.firstName = fullName; }
+    public String getsecondName() { return secondName; }
+    public void setsecondName(String fullName) { this.secondName = fullName; }
     public String getPosition() { return position; }
     public void setPosition(String position) { this.position = position; }
     public BigDecimal getSalary() { return salary; }
