@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: file-storage-service
+server:
+  port: 8083
+file:
+  storage:
+    path: /app/storage

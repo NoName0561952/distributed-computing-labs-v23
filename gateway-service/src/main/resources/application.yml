@@ -1,17 +1,14 @@
 spring:
-  application:
-    name: gateway-service
   cloud:
     gateway:
       routes:
         - id: employee-service
-          uri: http://localhost:8081
+          uri: http://employee-service:8081
           predicates:
             - Path=/api/employees/**
         - id: report-service
-          uri: http://localhost:8082
+          uri: http://report-service:8082
           predicates:
             - Path=/api/reports/**
-
 server:
   port: 8080

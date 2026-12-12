@@ -1,7 +1,5 @@
 spring:
   application:
     name: report-service
-  
 server:
   port: 8082
-  address: 127.0.0.1

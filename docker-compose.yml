@@ -8,8 +8,97 @@ services:
       POSTGRES_DB: employee_db
     ports:
       - "5433:5432"
-    volumes:
-      - pgdata:/var/lib/postgresql/data
+    networks:
+      - app-network
 
-volumes:
-  pgdata:
+  employee-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: employee-service
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/employee_db
+      SPRING_DATASOURCE_USERNAME: employee_user
+      SPRING_DATASOURCE_PASSWORD: employee_pass
+    depends_on:
+      - db
+    networks:
+      - app-network
+
+  report-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.report
+    container_name: report-service
+    networks:
+      - app-network
+
+  gateway-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.gateway
+    container_name: gateway-service
+    ports:
+      - "8080:8080"
+    depends_on:
+      - employee-service
+      - report-service
+    networks:
+      - app-network
+
+  file-storage-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.file-storage
+    container_name: file-storage-service
+    ports:
+      - "8083:8083"
+    environment:
+      FILE_STORAGE_PATH: /app/storage
+    volumes:
+      - ./storage:/app/storage
+    networks:
+      - app-network
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    networks:
+      - app-network
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.11.0
+    container_name: logstash
+    volumes:
+      - ./logstash.conf:/usr/share/logstash/pipeline/logstash.conf
+    ports:
+      - "5000:5000"
+    depends_on:
+      - elasticsearch
+    networks:
+      - app-network
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.11.0
+    container_name: kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "5601:5601"
+    depends_on:
+      - elasticsearch
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+  

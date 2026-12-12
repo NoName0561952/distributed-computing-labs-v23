@@ -30,16 +30,16 @@ public class ReportController {
 
     @GetMapping("/employees")
     public ResponseEntity<String> getEmployeesReport() throws IOException {
-        // 1. Получаем данные из employee-service
-        String url = "http://localhost:8081/api/employees";
+        // 1. Берем данные из employee-service
+        String url = "http://employee-service:8081/api/employees";
         EmployeeDto[] response = restTemplate.getForObject(url, EmployeeDto[].class);
         List<EmployeeDto> employees = Arrays.asList(response != null ? response : new EmployeeDto[0]);
 
         // 2. Формируем CSV
         byte[] csvData = csvService.generateCsv(employees);
 
-        // 3. Отправляем CSV в file-storage-service
-        String uploadUrl = "http://localhost:8083/api/files/upload";
+        // 3. Отправляем в file-storage-service
+        String uploadUrl = "http://file-storage-service:8083/api/files/upload";
         
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.MULTIPART_FORM_DATA);
@@ -55,7 +55,6 @@ public class ReportController {
         HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, headers);
         ResponseEntity<String> fileResponse = restTemplate.postForEntity(uploadUrl, requestEntity, String.class);
 
-        // 4. Возвращаем ответ клиенту
         return ResponseEntity.ok("CSV сформирован и отправлен в хранилище. Ответ: " + fileResponse.getBody());
     }
 }

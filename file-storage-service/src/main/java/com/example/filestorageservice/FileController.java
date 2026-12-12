@@ -25,18 +25,15 @@ public class FileController {
         }
 
         try {
-            // Создаем папку, если её нет
             Path dir = Paths.get(storagePath);
             if (!Files.exists(dir)) {
                 Files.createDirectories(dir);
             }
 
-            // Генерируем уникальное имя файла
             String originalName = file.getOriginalFilename();
             String uniqueName = UUID.randomUUID() + "_" + originalName;
             Path filePath = dir.resolve(uniqueName);
 
-            // Сохраняем файл
             file.transferTo(filePath.toFile());
 
             return ResponseEntity.ok("Файл сохранен: " + uniqueName);
