@@ -1,5 +1,11 @@
 spring:
   application:
     name: report-service
+  rabbitmq:
+    host: rabbitmq
+    port: 5672
+    username: guest
+    password: guest
+
 server:
   port: 8082

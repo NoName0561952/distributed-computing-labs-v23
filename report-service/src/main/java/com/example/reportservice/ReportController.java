@@ -1,12 +1,7 @@
 package com.example.reportservice;
 
-import org.springframework.core.io.ByteArrayResource;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.http.ResponseEntity;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,15 +17,17 @@ public class ReportController {
 
     private final RestTemplate restTemplate;
     private final CsvService csvService;
+    private final RabbitTemplate rabbitTemplate;
 
-    public ReportController(RestTemplate restTemplate, CsvService csvService) {
+    public ReportController(RestTemplate restTemplate, CsvService csvService, RabbitTemplate rabbitTemplate) {
         this.restTemplate = restTemplate;
         this.csvService = csvService;
+        this.rabbitTemplate = rabbitTemplate;
     }
 
     @GetMapping("/employees")
     public ResponseEntity<String> getEmployeesReport() throws IOException {
-        // 1. Берем данные из employee-service
+        // 1. Получаем данные из employee-service
         String url = "http://employee-service:8081/api/employees";
         EmployeeDto[] response = restTemplate.getForObject(url, EmployeeDto[].class);
         List<EmployeeDto> employees = Arrays.asList(response != null ? response : new EmployeeDto[0]);
@@ -38,23 +35,10 @@ public class ReportController {
         // 2. Формируем CSV
         byte[] csvData = csvService.generateCsv(employees);
 
-        // 3. Отправляем в file-storage-service
-        String uploadUrl = "http://file-storage-service:8083/api/files/upload";
-        
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+        // 3. Отправляем CSV в очередь RabbitMQ
+        rabbitTemplate.convertAndSend(RabbitConfig.QUEUE_NAME, csvData);
 
-        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
-        body.add("file", new ByteArrayResource(csvData) {
-            @Override
-            public String getFilename() {
-                return "employees_report.csv";
-            }
-        });
-
-        HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, headers);
-        ResponseEntity<String> fileResponse = restTemplate.postForEntity(uploadUrl, requestEntity, String.class);
-
-        return ResponseEntity.ok("CSV сформирован и отправлен в хранилище. Ответ: " + fileResponse.getBody());
+        // 4. Возвращаем ответ клиенту
+        return ResponseEntity.ok("Отчет сформирован и отправлен в очередь на сохранение.");
     }
 }

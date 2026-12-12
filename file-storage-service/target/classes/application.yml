@@ -1,8 +1,15 @@
 spring:
   application:
     name: file-storage-service
+  rabbitmq:
+    host: rabbitmq
+    port: 5672
+    username: guest
+    password: guest
+
 server:
   port: 8083
+
 file:
   storage:
     path: /app/storage

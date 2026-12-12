@@ -97,6 +97,15 @@ services:
     networks:
       - app-network
 
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"   # Порт для подключения приложений
+      - "15672:15672" # Порт для веб-интерфейса (чтобы смотреть очереди)
+    networks:
+      - app-network
+
 networks:
   app-network:
     driver: bridge
