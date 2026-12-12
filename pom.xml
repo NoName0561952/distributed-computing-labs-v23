@@ -22,6 +22,7 @@
         <module>report-service</module>
         <module>gateway-service</module>
         <module>file-storage-service</module>
+        <module>eureka-server</module>
     </modules>
 
     <properties>

@@ -8,6 +8,8 @@ services:
       POSTGRES_DB: employee_db
     ports:
       - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
     networks:
       - app-network
 
@@ -61,6 +63,24 @@ services:
       - ./storage:/app/storage
     networks:
       - app-network
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - app-network
+
+  zipkin:
+    image: openzipkin/zipkin
+    container_name: zipkin
+    ports:
+      - "9411:9411"
+    networks:
+      - app-network
+
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
     container_name: elasticsearch
@@ -97,8 +117,19 @@ services:
     networks:
       - app-network
 
+  eureka-server:
+    build:
+      context: .
+      dockerfile: Dockerfile.eureka
+    container_name: eureka-server
+    ports:
+      - "8761:8761"
+    networks:
+      - app-network
+
+volumes:
+  pgdata:
+
 networks:
   app-network:
     driver: bridge
-
-  

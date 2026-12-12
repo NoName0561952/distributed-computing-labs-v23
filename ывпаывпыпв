@@ -32,3 +32,16 @@ GET
 # Показывает, что шлюз маршрутизирует запросы к report-service,
 # который, в свою очередь, получает данные из employee-service через RestTemplate
 GET http://localhost:8080/api/reports/employees
+
+
+
+
+4 лаба
+
+Запрос через шлюз (в Postman или браузере):
+GET http://localhost:8080/api/reports/employees
+
+
+http://localhost:9200/_cat/indices?v
+
+http://localhost:5601/app/discover#/?_g=(filters:!(),refreshInterval:(pause:!t,value:60000),time:(from:now-15m,to:now))&_a=(columns:!(),filters:!(),index:'79416f6b-1624-4496-ae2e-f1069ee79fa9',interval:auto,query:(language:kuery,query:''),sort:!(!('@timestamp',desc)))

@@ -17,6 +17,7 @@ public class EmployeeController {
     // Получить всех сотрудников
     @GetMapping
     public List<Employee> getAll() {
+        System.out.println("Входящий запрос на получение списка сотрудников");
         return repository.findAll();
     }
 
