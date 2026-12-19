@@ -1,0 +1,65 @@
+Лабораторная работа № 7. JWT, трассировка, метрики и логирование
+
+1. В PowerShell из корня проекта задать ключ подписи и пароль для локального стенда.
+   Затем запустить Compose в том же окне. При новом ключе предыдущие токены
+   перестанут действовать.
+
+   $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+   $key = New-Object byte[] 32
+   $passwordBytes = New-Object byte[] 18
+   $rng.GetBytes($key)
+   $rng.GetBytes($passwordBytes)
+   $rng.Dispose()
+   $env:LAB7_JWT_SECRET = [Convert]::ToBase64String($key)
+   $env:LAB7_PASSWORD = [Convert]::ToBase64String($passwordBytes)
+   docker compose up -d --build
+
+   Если образы уже собраны, достаточно docker compose up -d --no-build.
+   Перед запросами отчёта проверить регистрацию сервисов в Eureka:
+   http://127.0.0.1:8761/
+
+2. Открыть список сотрудников без токена и показать HTTP 401.
+
+   curl.exe -i http://127.0.0.1:8080/api/employees
+
+3. Получить JWT. В Postman для POST /api/auth/token выбрать Basic Auth,
+   логин lab-user и пароль из LAB7_PASSWORD. В PowerShell:
+
+   $basic = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("lab-user:${env:LAB7_PASSWORD}"))
+   $token = Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8080/api/auth/token -Headers @{ Authorization = "Basic $basic" }
+   $auth = @{ Authorization = "Bearer $($token.accessToken)" }
+   Invoke-RestMethod -Uri http://127.0.0.1:8080/api/employees -Headers $auth
+
+   С корректным Bearer-токеном список доступен. Токен действует 30 минут.
+   Для остальных запросов к шлюзу в Postman выбрать Bearer Token.
+
+4. Сформировать CSV. API вернёт 202 Accepted и имя файла.
+
+   $report = Invoke-RestMethod -Uri http://127.0.0.1:8080/api/reports/employees -Headers $auth
+   $report.fileName
+
+   Когда CSV появится в storage, скачать его через основной сервис:
+
+   Invoke-WebRequest -Uri "http://127.0.0.1:8080/api/employees/reports/$($report.fileName)" -Headers $auth -OutFile (Join-Path $env:TEMP $report.fileName)
+
+   Для подробного CSV использовать /api/reports/employees/details.
+
+5. Показать метрики HTTP-запросов шлюза. measurements содержит количество
+   запросов и время обработки, availableTags — параметры для разреза.
+
+   (Invoke-RestMethod -Uri http://127.0.0.1:8080/actuator/metrics/spring.cloud.gateway.requests -Headers $auth) | ConvertTo-Json -Depth 6
+
+6. Открыть Zipkin и найти трассу запроса /api/reports/employees.
+
+   http://127.0.0.1:9411/zipkin/
+
+   Показать путь через шлюз, чтение сотрудников и сохранение CSV через RabbitMQ.
+   Скопировать traceId и найти те же события в Kibana:
+
+   http://127.0.0.1:5601/app/discover
+
+   Представление employee-logs-* использует @timestamp. В строке KQL:
+
+   traceId: "ID_ИЗ_ZIPKIN"
+
+   В логах разных сервисов у одного запроса совпадает traceId, а spanId различаются.

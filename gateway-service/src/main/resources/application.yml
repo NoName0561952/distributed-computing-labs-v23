@@ -5,6 +5,8 @@ spring:
     context-propagation: auto
   cloud:
     gateway:
+      default-filters:
+        - RemoveRequestHeader=Authorization
       discovery:
         locator:
           enabled: true
@@ -24,6 +26,10 @@ server:
   port: 8080
 
 management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
   tracing:
     sampling:
       probability: 1.0

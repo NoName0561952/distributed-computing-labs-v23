@@ -9,8 +9,6 @@ services:
       POSTGRES_USER: employee_user
       POSTGRES_PASSWORD: employee_pass
       POSTGRES_DB: employee_db
-    ports:
-      - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -26,8 +24,6 @@ services:
       context: .
       dockerfile: Dockerfile
     container_name: employee-service
-    ports:
-      - "8081:8081"
     environment:
       <<: *app-logging-environment
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/employee_db
@@ -65,8 +61,11 @@ services:
       dockerfile: Dockerfile.gateway
     container_name: gateway-service
     ports:
-      - "8080:8080"
-    environment: *app-logging-environment
+      - "127.0.0.1:8080:8080"
+    environment:
+      <<: *app-logging-environment
+      LAB7_JWT_SECRET: ${LAB7_JWT_SECRET:?Set LAB7_JWT_SECRET}
+      LAB7_PASSWORD: ${LAB7_PASSWORD:?Set LAB7_PASSWORD}
     volumes:
       - ./logback-elk.xml:/app/logback-elk.xml:ro
     depends_on:
@@ -84,8 +83,6 @@ services:
       context: .
       dockerfile: Dockerfile.file-storage
     container_name: file-storage-service
-    ports:
-      - "8083:8083"
     environment:
       <<: *app-logging-environment
       FILE_STORAGE_PATH: /app/storage
@@ -105,8 +102,7 @@ services:
     container_name: rabbitmq
     hostname: rabbitmq
     ports:
-      - "5672:5672"
-      - "15672:15672"
+      - "127.0.0.1:15672:15672"
     volumes:
       - rabbitmqdata:/var/lib/rabbitmq
     healthcheck:
@@ -121,7 +117,7 @@ services:
     image: openzipkin/zipkin
     container_name: zipkin
     ports:
-      - "9411:9411"
+      - "127.0.0.1:9411:9411"
     networks:
       - app-network
 
@@ -133,7 +129,7 @@ services:
       - xpack.security.enabled=false
       - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
     ports:
-      - "9200:9200"
+      - "127.0.0.1:9200:9200"
     networks:
       - app-network
 
@@ -142,8 +138,6 @@ services:
     container_name: logstash
     volumes:
       - ./logstash.conf:/usr/share/logstash/pipeline/logstash.conf
-    ports:
-      - "5000:5000"
     depends_on:
       - elasticsearch
     networks:
@@ -155,7 +149,7 @@ services:
     environment:
       - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
     ports:
-      - "5601:5601"
+      - "127.0.0.1:5601:5601"
     depends_on:
       - elasticsearch
     networks:
@@ -167,7 +161,7 @@ services:
       dockerfile: Dockerfile.eureka
     container_name: eureka-server
     ports:
-      - "8761:8761"
+      - "127.0.0.1:8761:8761"
     healthcheck:
       test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/8761"]
       interval: 3s
