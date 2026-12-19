@@ -1,6 +1,21 @@
 spring:
   application:
     name: file-storage-service
+  kafka:
+    bootstrap-servers: kafka:9092
+    consumer:
+      group-id: file-storage-reports
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.ByteArrayDeserializer
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
+    listener:
+      ack-mode: record
+      observation-enabled: true
   rabbitmq:
     host: rabbitmq
     port: 5672

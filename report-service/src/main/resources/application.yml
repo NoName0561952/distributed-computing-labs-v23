@@ -1,6 +1,17 @@
 spring:
   application:
     name: report-service
+  kafka:
+    bootstrap-servers: kafka:9092
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
+      properties:
+        linger.ms: 0
+        max.block.ms: 5000
+    template:
+      observation-enabled: true
   rabbitmq:
     host: rabbitmq
     port: 5672
