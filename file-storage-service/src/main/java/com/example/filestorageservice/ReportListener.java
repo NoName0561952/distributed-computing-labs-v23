@@ -22,6 +22,10 @@ public class ReportListener {
 
     private final Path storageDirectory;
 
+    static boolean isReportFileName(String fileName) {
+        return FILE_NAME.matcher(fileName).matches();
+    }
+
     public ReportListener(@Value("${file.storage.path}") String storagePath) {
         this.storageDirectory = Path.of(storagePath);
     }
@@ -29,7 +33,7 @@ public class ReportListener {
     @RabbitListener(queues = RabbitConfig.REPORT_QUEUE)
     public void receiveReport(Message message) throws IOException {
         Object header = message.getMessageProperties().getHeaders().get("report-filename");
-        if (!(header instanceof String fileName) || !FILE_NAME.matcher(fileName).matches()) {
+        if (!(header instanceof String fileName) || !isReportFileName(fileName)) {
             throw new AmqpRejectAndDontRequeueException("Недопустимое имя файла отчёта");
         }
 

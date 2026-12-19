@@ -14,6 +14,10 @@
     <name>employee-service</name>
 
     <dependencies>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+        </dependency>
         <!-- Веб и REST -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

@@ -1,0 +1,33 @@
+Лабораторная работа № 6. CompletableFuture
+
+1. Запустить существующий стек из корня проекта.
+
+   docker compose up -d --build
+
+2. Запросить CSV через шлюз. Скопировать fileName из ответа 202 Accepted.
+
+   GET http://localhost:8080/api/reports/employees
+   GET http://localhost:8080/api/reports/employees/details
+
+   Первый запрос создаёт сводку. Второй создаёт подробную выгрузку.
+   RabbitMQ передаёт задание файловому сервису, который сохраняет CSV в storage.
+
+3. Скачать готовый отчёт через основной сервис.
+
+   GET http://localhost:8080/api/employees/reports/{fileName}
+
+   Подставить имя из шага 2. Пока файл в очереди, запрос вернёт 404.
+   После сохранения ответ содержит CSV с заголовком Content-Disposition: attachment.
+   В Postman можно выбрать Send and Download.
+
+4. Показать EmployeeReportController и EmployeeReportService в employee-service.
+   Контроллер возвращает CompletableFuture. Запрос в file-storage-service
+   выполняется в отдельном пуле, поэтому HTTP-поток основного сервиса
+   освобождается, пока тот ждёт ответ файлового сервиса.
+
+5. Открыть Zipkin и найти свежий GET-запрос загрузки.
+
+   http://localhost:9411/zipkin/
+
+   Трасса показывает шлюз, основной сервис и файловый сервис. Это отдельный
+   запрос от создания CSV, поэтому у него собственный traceId.
