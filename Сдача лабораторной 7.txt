@@ -25,6 +25,8 @@
 3. Получить JWT. В Postman для POST /api/auth/token выбрать Basic Auth,
    логин lab-user и пароль из LAB7_PASSWORD. В PowerShell:
 
+   # Если шлюз уже запущен или открыто новое окно PowerShell:
+   $env:LAB7_PASSWORD = (docker exec gateway-service printenv LAB7_PASSWORD).Trim()
    $basic = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("lab-user:${env:LAB7_PASSWORD}"))
    $token = Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8080/api/auth/token -Headers @{ Authorization = "Basic $basic" }
    $auth = @{ Authorization = "Bearer $($token.accessToken)" }
