@@ -1,0 +1,94 @@
+Лабораторная работа № 4. Файловое хранилище
+
+Подготовка
+
+Из корня проекта запустить стек и проверить контейнеры.
+
+docker compose up -d --build
+docker compose ps
+
+Порядок показа
+
+1. Eureka — http://localhost:8761/
+   В таблице Instances currently registered with Eureka показать четыре сервиса
+   со статусом UP: EMPLOYEE-SERVICE, REPORT-SERVICE, FILE-STORAGE-SERVICE и GATEWAY-SERVICE.
+
+2. Список сотрудников через обычный и автоматический маршруты шлюза.
+
+   GET http://localhost:8080/api/employees
+   GET http://localhost:8080/employee-service/api/employees
+
+   Оба адреса возвращают список. Второй маршрут создаётся шлюзом из реестра Eureka.
+
+3. Сформировать и показать оба CSV.
+
+   GET http://localhost:8080/api/reports/employees
+   Сводка для задания. Колонки Position и Employee Count показывают количество
+   действующих сотрудников по каждой должности.
+
+   GET http://localhost:8080/api/reports/employees/details
+   Полная выгрузка. Колонки ID, Full Name, Position, Salary, Status, Hire Date, Fire Date.
+
+   Каждый запрос сохраняет отдельный файл в папке storage. Имя файла есть в ответе.
+   Подробная выгрузка включает всех сотрудников. В сводку входят только сотрудники
+   со статусом ACTIVE.
+
+4. Zipkin — http://localhost:9411/zipkin/
+   После запроса сводки выбрать gateway-service, нажать Run Query и открыть свежую
+   трассу отчёта. Показать обращения к report-service, employee-service и
+   file-storage-service. Скопировать Trace ID.
+
+5. Kibana Discover — http://localhost:5601/app/discover
+   Выбрать Employee service logs с шаблоном employee-logs-*. Если представления
+   данных ещё нет, создать его с полем времени @timestamp.
+   Выбрать период, включающий запрос, и выполнить поиск KQL по скопированному ID.
+
+   traceId: "ВСТАВИТЬ_TRACE_ID_ИЗ_ZIPKIN"
+
+   Показать колонки service, message, traceId и spanId. У событий одного запроса
+   общий traceId, у операций разных сервисов свои spanId.
+
+Готовый пример трассы
+
+Trace ID b28de4555120430c8ed26b77ecf94d00
+Zipkin — http://localhost:9411/zipkin/traces/b28de4555120430c8ed26b77ecf94d00
+Kibana с фильтром — http://localhost:5601/app/discover#/?_g=(time:(from:now-7d,to:now))&_a=(columns:!(service,message,traceId,spanId),index:be76f615-f835-4f83-b360-8569f9772e15,query:(language:kuery,query:'traceId%3A%20%22b28de4555120430c8ed26b77ecf94d00%22'))
+
+В этом примере было семь операций в Zipkin и четыре записи в Kibana. Если старый
+пример больше не виден, сформировать свежий отчёт и взять новый Trace ID.
+
+Запросы для Postman
+
+Для POST и PUT выбрать Body → raw → JSON. Для редактирования и увольнения
+подставить ID из ответа на создание тестового сотрудника.
+
+Принять сотрудника
+POST http://localhost:8080/api/employees
+
+{
+  "fullName": "Демонстрационный сотрудник",
+  "position": "Разработчик",
+  "salary": 100000,
+  "status": "ACTIVE",
+  "hireDate": "2026-01-01"
+}
+
+Изменить данные
+PUT http://localhost:8080/api/employees/{id}
+
+{
+  "fullName": "Демонстрационный сотрудник",
+  "position": "Инженер",
+  "salary": 110000,
+  "hireDate": "2026-01-01"
+}
+
+Уволить с указанием причины
+PUT http://localhost:8080/api/employees/{id}/fire
+
+{
+  "reason": "По собственному желанию"
+}
+
+После увольнения проверить список. У записи будут status = FIRED, fireDate и
+fireReason. Затем повторить два запроса отчёта и показать, как изменилась сводка.

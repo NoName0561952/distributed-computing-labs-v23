@@ -1,3 +1,6 @@
+x-app-logging-environment: &app-logging-environment
+  LOGGING_CONFIG: file:/app/logback-elk.xml
+
 services:
   db:
     image: postgres:17
@@ -10,6 +13,11 @@ services:
       - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
     networks:
       - app-network
 
@@ -21,11 +29,17 @@ services:
     ports:
       - "8081:8081"
     environment:
+      <<: *app-logging-environment
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/employee_db
       SPRING_DATASOURCE_USERNAME: employee_user
       SPRING_DATASOURCE_PASSWORD: employee_pass
+    volumes:
+      - ./logback-elk.xml:/app/logback-elk.xml:ro
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
     networks:
       - app-network
 
@@ -34,6 +48,12 @@ services:
       context: .
       dockerfile: Dockerfile.report
     container_name: report-service
+    environment: *app-logging-environment
+    volumes:
+      - ./logback-elk.xml:/app/logback-elk.xml:ro
+    depends_on:
+      eureka-server:
+        condition: service_healthy
     networks:
       - app-network
 
@@ -44,9 +64,16 @@ services:
     container_name: gateway-service
     ports:
       - "8080:8080"
+    environment: *app-logging-environment
+    volumes:
+      - ./logback-elk.xml:/app/logback-elk.xml:ro
     depends_on:
-      - employee-service
-      - report-service
+      eureka-server:
+        condition: service_healthy
+      employee-service:
+        condition: service_started
+      report-service:
+        condition: service_started
     networks:
       - app-network
 
@@ -58,9 +85,14 @@ services:
     ports:
       - "8083:8083"
     environment:
+      <<: *app-logging-environment
       FILE_STORAGE_PATH: /app/storage
     volumes:
       - ./storage:/app/storage
+      - ./logback-elk.xml:/app/logback-elk.xml:ro
+    depends_on:
+      eureka-server:
+        condition: service_healthy
     networks:
       - app-network
 
@@ -124,6 +156,11 @@ services:
     container_name: eureka-server
     ports:
       - "8761:8761"
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/8761"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
     networks:
       - app-network
 

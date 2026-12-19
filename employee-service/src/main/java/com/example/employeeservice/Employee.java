@@ -30,6 +30,9 @@ public class Employee {
     @Column(name = "fire_date")
     private LocalDate fireDate;
 
+    @Column(name = "fire_reason", length = 500)
+    private String fireReason;
+
     // Геттеры и сеттеры (или используйте Lombok, если он у вас есть)
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -45,4 +48,6 @@ public class Employee {
     public void setHireDate(LocalDate hireDate) { this.hireDate = hireDate; }
     public LocalDate getFireDate() { return fireDate; }
     public void setFireDate(LocalDate fireDate) { this.fireDate = fireDate; }
+    public String getFireReason() { return fireReason; }
+    public void setFireReason(String fireReason) { this.fireReason = fireReason; }
 }

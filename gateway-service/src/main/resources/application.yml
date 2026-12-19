@@ -1,8 +1,15 @@
 spring:
   application:
     name: gateway-service
+  reactor:
+    context-propagation: auto
   cloud:
     gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+          include-expression: "serviceId.toLowerCase() != 'gateway-service'"
       routes:
         - id: employee-service
           uri: lb://employee-service
@@ -16,7 +23,16 @@ spring:
 server:
   port: 8080
 
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: http://zipkin:9411/api/v2/spans
+
 eureka:
   client:
+    registry-fetch-interval-seconds: 5
     service-url:
       defaultZone: http://eureka-server:8761/eureka/

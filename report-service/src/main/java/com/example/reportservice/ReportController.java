@@ -1,5 +1,7 @@
 package com.example.reportservice;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -20,6 +22,8 @@ import java.util.List;
 @RequestMapping("/api/reports")
 public class ReportController {
 
+    private static final Logger log = LoggerFactory.getLogger(ReportController.class);
+
     private final RestTemplate restTemplate;
     private final CsvService csvService;
 
@@ -30,17 +34,23 @@ public class ReportController {
 
     @GetMapping("/employees")
     public ResponseEntity<String> getEmployeesReport() throws IOException {
-        // 1. Берем данные из employee-service
-        String url = "http://employee-service:8081/api/employees";
+        return storeCsv(csvService.generateCsv(loadEmployees()), "employees_report.csv");
+    }
+
+    @GetMapping("/employees/details")
+    public ResponseEntity<String> getDetailedEmployeesReport() throws IOException {
+        return storeCsv(csvService.generateDetailedCsv(loadEmployees()), "employees_details.csv");
+    }
+
+    private List<EmployeeDto> loadEmployees() {
+        String url = "http://employee-service/api/employees";
         EmployeeDto[] response = restTemplate.getForObject(url, EmployeeDto[].class);
-        List<EmployeeDto> employees = Arrays.asList(response != null ? response : new EmployeeDto[0]);
+        return response == null ? List.of() : Arrays.asList(response);
+    }
 
-        // 2. Формируем CSV
-        byte[] csvData = csvService.generateCsv(employees);
+    private ResponseEntity<String> storeCsv(byte[] csvData, String filename) {
+        String uploadUrl = "http://file-storage-service/api/files/upload";
 
-        // 3. Отправляем в file-storage-service
-        String uploadUrl = "http://file-storage-service:8083/api/files/upload";
-        
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.MULTIPART_FORM_DATA);
 
@@ -48,12 +58,13 @@ public class ReportController {
         body.add("file", new ByteArrayResource(csvData) {
             @Override
             public String getFilename() {
-                return "employees_report.csv";
+                return filename;
             }
         });
 
         HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, headers);
         ResponseEntity<String> fileResponse = restTemplate.postForEntity(uploadUrl, requestEntity, String.class);
+        log.info("CSV-отчёт сохранён: {}", filename);
 
         return ResponseEntity.ok("CSV сформирован и отправлен в хранилище. Ответ: " + fileResponse.getBody());
     }

@@ -1,5 +1,7 @@
 package com.example.filestorageservice;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,6 +16,8 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/files")
 public class FileController {
+
+    private static final Logger log = LoggerFactory.getLogger(FileController.class);
 
     @Value("${file.storage.path}")
     private String storagePath;
@@ -35,6 +39,7 @@ public class FileController {
             Path filePath = dir.resolve(uniqueName);
 
             file.transferTo(filePath.toFile());
+            log.info("Файл сохранён: {}", uniqueName);
 
             return ResponseEntity.ok("Файл сохранен: " + uniqueName);
         } catch (IOException e) {
