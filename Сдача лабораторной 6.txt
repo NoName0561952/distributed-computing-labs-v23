@@ -14,9 +14,11 @@
 
 3. Скачать готовый отчёт через основной сервис.
 
-   GET http://localhost:8080/api/employees/reports/{fileName}
+   Пример запроса с именем из ответа шага 2:
+   GET http://localhost:8080/api/employees/reports/e3230305-f841-4e43-a572-0149441b0c3c_employees_details.csv
 
-   Подставить имя из шага 2. Пока файл в очереди, запрос вернёт 404.
+   Заменить имя в примере на своё значение fileName без кавычек и фигурных скобок.
+   Пока файл в очереди, запрос вернёт 404.
    После сохранения ответ содержит CSV с заголовком Content-Disposition: attachment.
    В Postman можно выбрать Send and Download.
 
