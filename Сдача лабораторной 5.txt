@@ -1,0 +1,54 @@
+Лабораторная работа № 5. Очередь RabbitMQ
+
+Подготовка
+
+docker compose up -d --build
+docker compose ps
+
+Показать очередь
+
+1. Открыть панель RabbitMQ — http://localhost:15672/
+   Для локального стенда имя пользователя guest и пароль guest.
+   На вкладке Queues and Streams открыть reports.csv.
+
+2. Остановить только потребителя, чтобы увидеть сообщения в очереди.
+
+   docker compose stop file-storage-service
+
+3. Сформировать один или оба отчёта через шлюз.
+
+   GET http://localhost:8080/api/reports/employees
+   GET http://localhost:8080/api/reports/employees/details
+
+   Ответ 202 Accepted содержит status = QUEUED и fileName. Это имя будущего
+   CSV в папке storage. В RabbitMQ появятся сообщения Ready, пока потребитель
+   остановлен. Сводка и подробная выгрузка используют одну очередь.
+
+4. Запустить файловый сервис и проверить, что очередь опустела, а CSV появился.
+
+   docker compose up -d --no-deps file-storage-service
+   Get-ChildItem storage | Sort-Object LastWriteTime -Descending | Select-Object -First 5
+
+   Сервис отчётов получает сотрудников у employee-service через RestTemplate.
+   Затем он формирует CSV и передаёт его в сервис хранения через RabbitMQ.
+   Подтверждение брокера означает, что отчёт принят в очередь. Файл появится,
+   когда файловый сервис обработает сообщение.
+
+Трассировка и логи
+
+Zipkin — http://localhost:9411/zipkin/
+После обработки отчёта открыть трассу gateway-service. В ней видны запрос
+к сервису сотрудников, отправка сообщения RabbitMQ и обработка в файловом
+сервисе. Скопировать Trace ID.
+
+Kibana — http://localhost:5601/app/discover
+Использовать представление данных employee-logs-* с полем времени @timestamp.
+Вставить в поиск KQL traceId: "ID_ИЗ_ZIPKIN". В логах сервиса отчётов будет
+принятие задания очередью, а в логах файлового сервиса — имя сохранённого CSV.
+
+Eureka — http://localhost:8761/
+Запрос через автоматически созданный маршрут:
+GET http://localhost:8080/employee-service/api/employees
+
+Примеры приёма, редактирования и увольнения сотрудника есть в файле
+«Сдача лабораторной 4.txt».

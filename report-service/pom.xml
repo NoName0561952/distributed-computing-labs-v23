@@ -14,6 +14,11 @@
     <name>report-service</name>
 
     <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-amqp</artifactId>
+        </dependency>
+
         <!-- Веб и REST -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

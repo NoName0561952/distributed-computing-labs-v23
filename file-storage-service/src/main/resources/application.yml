@@ -6,6 +6,13 @@ spring:
     port: 5672
     username: guest
     password: guest
+    listener:
+      simple:
+        observation-enabled: true
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 3
 
 server:
   port: 8083
