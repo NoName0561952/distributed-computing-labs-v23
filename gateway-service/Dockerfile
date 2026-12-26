@@ -3,6 +3,7 @@ FROM maven:3.9.6-eclipse-temurin-17 AS build
 WORKDIR /app
 
 COPY pom.xml .
+COPY parallel-sort/pom.xml parallel-sort/
 COPY gateway-service/pom.xml gateway-service/
 COPY gateway-service/src gateway-service/src
 

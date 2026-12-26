@@ -1,5 +1,6 @@
 package com.example.employeeservice;
 
+import com.example.sort.ParallelMergeSort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -10,6 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 
 @RestController
@@ -30,6 +32,21 @@ public class EmployeeController {
         log.info("Запрошен список сотрудников");
         return repository.findAll();
     }
+
+    @GetMapping("/sorted")
+    public SortedEmployees getSorted(@RequestParam(defaultValue = "4") int threads) {
+        if (threads < 1 || threads > 32) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "threads должно быть от 1 до 32");
+        }
+        List<Employee> employees = repository.findAll();
+        long start = System.nanoTime();
+        List<Employee> sorted = ParallelMergeSort.sort(employees, Comparator.comparing(Employee::getId), threads);
+        long elapsed = System.nanoTime() - start;
+        log.info("Сотрудники отсортированы по ID: записей={}, запрошено потоков={}", sorted.size(), threads);
+        return new SortedEmployees(sorted, threads, Math.min(threads, sorted.size()), elapsed);
+    }
+
+    public record SortedEmployees(List<Employee> employees, int requestedThreads, int partitions, long sortTimeNanos) {}
 
     // Принять на работу (создать)
     @PostMapping

@@ -1,6 +1,8 @@
 FROM maven:3.9.6-eclipse-temurin-17 AS build
 WORKDIR /app
 COPY pom.xml .
+COPY parallel-sort/pom.xml parallel-sort/
+COPY parallel-sort/src parallel-sort/src
 COPY employee-service/pom.xml employee-service/
 COPY employee-service/src employee-service/src
 COPY report-service/pom.xml report-service/
@@ -11,7 +13,7 @@ COPY file-storage-service/pom.xml file-storage-service/
 COPY file-storage-service/src file-storage-service/src
 COPY eureka-server/pom.xml eureka-server/
 COPY eureka-server/src eureka-server/src
-RUN mvn -pl employee-service clean package -DskipTests
+RUN mvn -pl employee-service -am clean package -DskipTests
 
 FROM eclipse-temurin:17-jre
 WORKDIR /app

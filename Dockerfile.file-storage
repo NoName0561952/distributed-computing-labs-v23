@@ -1,6 +1,7 @@
 FROM maven:3.9.6-eclipse-temurin-17 AS build
 WORKDIR /app
 COPY pom.xml .
+COPY parallel-sort/pom.xml parallel-sort/
 COPY employee-service/pom.xml employee-service/
 COPY employee-service/src employee-service/src
 COPY report-service/pom.xml report-service/

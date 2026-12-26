@@ -4,6 +4,7 @@ WORKDIR /app
 
 
 COPY pom.xml .
+COPY parallel-sort/pom.xml parallel-sort/
 COPY report-service/pom.xml report-service/
 
 
